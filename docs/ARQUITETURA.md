@@ -308,7 +308,7 @@ preço, comissão e comanda mudam sem deixar rasto de quem mudou.
 | Unitário | `packages/core` | Motor de disponibilidade (35 casos: buffers, viragem do dia, feriado, fuso, escolha de profissional), resolução de preço, fuso horário, leitura de CSV, rate limit, assinatura S3 |
 | Unitário | `apps/web` | Formatação (dinheiro, data, duração, telefone, e o que muda com o país), fusão de grupos do preçário, produção do mês por profissional e por serviço, paridade dos três dicionários |
 
-São 204 no total, e correm em pouco mais de um segundo com `npm test`.
+São 219 no total, e correm em pouco mais de um segundo com `npm test`.
 
 O que **não** existe: teste de integração contra banco real (incluindo o caso que mais
 interessaria — dois pedidos simultâneos no mesmo horário, um a passar e outro a receber o erro

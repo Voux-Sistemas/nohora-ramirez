@@ -183,6 +183,25 @@ e volta — a correção está descrita em `ops/README.md` e é coordenação, n
 portanto o dump diário atravessa o Atlântico. É uma vez por dia e num banco pequeno, por isso
 custa segundos, não minutos — mas move-se junto com os buckets quando isso for feito.
 
+### O que a auditoria de segurança deixou por fechar
+
+A auditoria de 2026-08-19 (ADR-022) fechou o que dava para fechar sem trocar decisões de
+produto. Ficaram três coisas, cada uma pelo seu preço:
+
+**O `script-src` da CSP.** As directivas que não precisam de nonce já vão todas em
+`next.config.ts`. Falta a que diz de onde pode vir código, e essa exige nonce por pedido, que
+exige middleware, que no App Router desliga a cache estática de tudo o que lhe passa por baixo.
+É uma decisão de arquitetura, não uma linha.
+
+**A sessão de trinta dias no computador do balcão.** O cookie dura trinta dias e não sabe se a
+máquina é de uma pessoa ou do salão. Num balcão partilhado, quem se senta a seguir está dentro
+da conta de quem se levantou. Encurtá-la é a equipa a entrar mais vezes — troca que é da casa,
+não da auditoria.
+
+**`esbuild <=0.24.2` por baixo do `drizzle-kit`**, moderada, sem correção que não seja descer o
+drizzle-kit uma major para trás. A falha é do servidor de desenvolvimento do esbuild, que este
+repositório nunca levanta. Fica declarada em `package.json`, ao lado dos `overrides`.
+
 ### O papel dono mora no ambiente do site
 
 O ADR-009 pôs o site a ligar-se como `app_web`, um papel que só faz DML, para que uma injeção de

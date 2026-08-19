@@ -356,3 +356,66 @@ o do Postgres.
 - **Sem prebuilds do Codespaces.** A primeira abertura leva minutos porque instala tudo.
   Ligar prebuilds é configuração do repositório no GitHub, não código, e paga-se em minutos de
   Actions — decisão de quem gere a conta.
+
+---
+
+## ADR-022 · Quem diz quem é, prova-o
+**Data:** 2026-08-19 · **Status:** aceita
+
+Auditoria de segurança do sistema inteiro, com a montra já pública. O que se encontrou não foi
+uma falha grande — foram duas afirmações que o código andava a aceitar sem prova, e três
+lugares onde a defesa tinha buraco. Estão fechadas.
+
+**O endereço de quem chega deixa de ser o que ele diz que é.** `clientIp()` lia a primeira
+entrada do `x-forwarded-for`, e essa entrada é escrita por quem faz o pedido — um cabeçalho
+inventado punha cada tentativa numa chave nova e os freios de volume (login da equipa, código
+de acesso, marcação, instalação) passavam a não travar nada. A regra certa é ler a lista da
+direita para a esquerda e ficar no primeiro endereço público: cada proxy pelo caminho
+acrescenta à direita o que *observou*, portanto a cauda é a parte que ninguém do outro lado
+consegue escrever. Vive em `@studio/core` (`security/ip.ts`), com testes, e não no `apps/web`
+— é regra, não canalização. Vale sob os três comportamentos possíveis do proxy (substituir,
+acrescentar um, acrescentar vários), porque não se confirmou qual é o da Railway e não se quis
+ficar dependente disso.
+
+**O e-mail de uma ficha que já existe passa a exigir sessão.** É o achado que mais assustou, e
+o caminho era este: o e-mail de uma cliente é para onde vai o código que abre a conta dela; o
+formulário de marcação é público; e o formulário público preenchia o e-mail de quem ainda não
+tinha nenhum. Sabendo o telemóvel de alguém, marcava-se em nome dela com o endereço do
+atacante, pedia-se o código, e entrava-se na conta — sem palavra-passe, sem aviso, e sem rasto
+que se distinguisse de uma marcação normal. `findOrCreateClient` ganhou
+`emailDeQuemTemSessao`, falso por omissão: a receção passa `true`, o funil público não passa
+nada. **A permissão vem de quem chama, não do dado** — é o que faz o caminho seguro ser o
+caminho por omissão, e o inseguro ter de se escrever à mão.
+
+**Consequências:**
+- **Fica um resto declarado:** o funil público continua a poder criar uma ficha *nova* com o
+  telemóvel de uma pessoa e o e-mail de outra. Fechá-lo é pedir prova de identidade a quem
+  ainda não é ninguém no sistema — ou seja, é acabar com a marcação sem conta, que é o produto.
+  Não é exploração, é a definição de quem marca primeiro; e hoje nem isso, porque a área da
+  cliente está fechada enquanto não houver canal de e-mail configurado.
+- **Confirmar o código passou a ter freio por IP.** Era a única das cinco portas de
+  autenticação sem um. As cinco tentativas que o banco conta são por código e morrem com ele;
+  quem varre uma lista de telemóveis estreava cinco novas em cada número. E uma server action é
+  um endereço por si: não é preciso o formulário para lhe bater. Acertar devolve o orçamento
+  (`forgive`), para a cliente que se enganou duas vezes não ficar de castigo.
+- **O limitador deixou de ser o próprio ataque.** Com dez mil chaves *vivas* — que é
+  exactamente o dia em que ele tem de aguentar — a varredura corria a cada pedido, e o freio
+  que devia poupar o servidor era o que o punha de joelhos. Agora varre no máximo de trinta em
+  trinta segundos e, se ainda estiver cheio, despeja pela ordem de chegada.
+- **Da CSP entram as quatro directivas que não precisam de nonce** — `base-uri`, `form-action`,
+  `object-src` e o `frame-ancestors` que já lá estava. Elas não impedem um script injectado de
+  existir; tiram-lhe o que fazer a seguir, que é o segundo tempo de qualquer XSS. O `script-src`
+  continua pendente e o preço não mudou: nonce por pedido exige middleware, e middleware no App
+  Router desliga a cache estática de tudo o que lhe passa por baixo.
+- **`sharp` sobe à força para a 0.35** (`overrides` na raiz), fora das quatro CVE de libvips que
+  a 0.34 herda — e é a nossa rota de imagem que lhe entrega ficheiro vindo de quem faz upload.
+  O `postcss` aninhado do Next sobe pelo mesmo mecanismo. Detalhe que custou uma hora e fica
+  escrito: **o npm ignora `overrides` novos sobre um `package-lock.json` que já existe** — diz
+  "up to date" e não re-resolve. Só pegam com `package-lock.json` e `node_modules` apagados.
+- **Fica `esbuild <=0.24.2` por baixo do `drizzle-kit`**, moderada. O npm só a resolve descendo
+  o drizzle-kit uma major para trás, e a falha é do servidor de desenvolvimento do esbuild, que
+  este repositório nunca levanta. Dívida declarada, no ROADMAP.
+- **A sessão de trinta dias fica como está, e é decisão.** Num computador de balcão partilhado,
+  trinta dias quer dizer que quem se senta a seguir está dentro da conta de quem se levantou. A
+  troca é logins diários para a equipa toda, e essa é decisão da casa, não da auditoria — está
+  no ROADMAP com o nome que tem.

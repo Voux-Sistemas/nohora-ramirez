@@ -40,6 +40,12 @@ export const RULES = {
   agendamento: { limit: 6, windowSec: 300 },
   /* O cooldown de 60s por telefone já existe; este cobre a troca de telefone. */
   codigoOtp: { limit: 5, windowSec: 600 },
+  /* Conferir o código é a outra metade da porta, e tinha ficado sem freio.
+     As cinco tentativas por código vivem no banco (`auth_otps.attempts`) e
+     morrem com ele — quem varre uma lista de telemóveis estreia um orçamento
+     novo em cada número, e nenhum contador o via passar. Doze é folga larga
+     para quem se enganou a copiar da caixa de entrada; acima disso é script. */
+  verificacaoOtp: { limit: 12, windowSec: 600 },
   /* Instalar acontece uma vez na vida do salão. Cinco é folga para quem digitou
      o código errado; qualquer número acima disso é alguém tentando adivinhar. */
   instalacao: { limit: 5, windowSec: 600 },

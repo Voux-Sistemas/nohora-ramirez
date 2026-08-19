@@ -1,23 +1,22 @@
 import 'server-only'
 
+import { ipDeQuemChamou } from '@studio/core'
 import { headers } from 'next/headers'
 
 /**
- * De onde veio a requisição.
+ * De onde veio o pedido.
  *
- * Atrás do proxy da Railway, `x-forwarded-for` chega como uma lista da borda até
- * aqui. O primeiro item é o cliente; os seguintes são os saltos. Confiar no
- * primeiro só é seguro porque quem monta esse cabeçalho é o proxy da plataforma
- * — se um dia a aplicação for exposta direto, este é o ponto que precisa mudar.
+ * A regra inteira vive em `@studio/core` (`security/ip.ts`), com testes — é ela
+ * que decide se os freios de volume valem alguma coisa, e a leitura errada não
+ * dá erro nenhum: o site continua a responder e os freios é que deixam de
+ * existir, em silêncio.
+ *
+ * O resumo: `x-forwarded-for` é escrito por quem chama, e o proxy acrescenta ao
+ * fim. Por isso lê-se da direita para a esquerda, saltando a rede interna da
+ * plataforma, até ao primeiro endereço público — o mais à direita que ainda
+ * pode ser de fora é o mais à direita que o atacante não conseguiu escrever.
  */
 export async function clientIp(): Promise<string> {
   const h = await headers()
-
-  const encaminhado = h.get('x-forwarded-for')
-  if (encaminhado) {
-    const primeiro = encaminhado.split(',')[0]?.trim()
-    if (primeiro) return primeiro
-  }
-
-  return h.get('x-real-ip')?.trim() || 'desconhecido'
+  return ipDeQuemChamou(h.get('x-forwarded-for'), h.get('x-real-ip'))
 }

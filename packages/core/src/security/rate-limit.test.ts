@@ -89,4 +89,49 @@ describe('rate limiter', () => {
     expect(freio.hit('a', REGRA, T0 + 120_002).ok).toBe(true)
     expect(freio.hit('a', REGRA, T0 + 120_003).ok).toBe(false)
   })
+
+  /*
+    A defesa a não virar o ataque: dez mil chaves *vivas* não podem fazer com
+    que cada pedido seguinte varra o mapa inteiro. O teste mede pelo efeito
+    observável — o mapa encolhe e não volta a encher a cada acerto.
+  */
+  it('com o mapa cheio de chaves vivas, despeja em vez de varrer a cada acerto', () => {
+    const freio = createRateLimiter()
+
+    for (let i = 0; i < 10_000; i += 1) freio.hit(`chave-${i}`, REGRA, T0)
+    expect(freio.size()).toBe(10_000)
+
+    // A chave 10 000 obriga à varredura; nada está vencido, portanto despeja.
+    freio.hit('gota', REGRA, T0 + 1)
+    expect(freio.size()).toBeLessThan(10_000)
+  })
+
+  it('varre no máximo uma vez por intervalo', () => {
+    const freio = createRateLimiter()
+
+    for (let i = 0; i < 10_000; i += 1) freio.hit(`chave-${i}`, REGRA, T0)
+    freio.hit('gota', REGRA, T0 + 1)
+    const depoisDaPrimeira = freio.size()
+
+    // Volta a encher acima do teto no mesmo intervalo: não varre outra vez.
+    for (let i = 0; i < 10_000 - depoisDaPrimeira + 5; i += 1) {
+      freio.hit(`nova-${i}`, REGRA, T0 + 2)
+    }
+    expect(freio.size()).toBeGreaterThan(10_000)
+
+    // Passado o intervalo, a varredura volta a poder correr.
+    freio.hit('outra-gota', REGRA, T0 + 31_000)
+    expect(freio.size()).toBeLessThan(10_000)
+  })
+
+  it('a chave vencida sai na varredura, e a viva fica', () => {
+    const freio = createRateLimiter()
+
+    freio.hit('velha', REGRA, T0)
+    for (let i = 0; i < 9_999; i += 1) freio.hit(`chave-${i}`, REGRA, T0 + 16 * 60_000)
+
+    // A 10 000.ª entrada dispara a varredura: 'velha' passou dos 15 minutos.
+    freio.hit('gota', REGRA, T0 + 16 * 60_000)
+    expect(freio.hit('velha', REGRA, T0 + 16 * 60_000).ok).toBe(true)
+  })
 })

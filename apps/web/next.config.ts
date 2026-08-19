@@ -31,12 +31,20 @@ const config: NextConfig = {
     Cabeçalhos de segurança em todas as respostas. Não havia nenhum, e nenhum
     deles custa nada em runtime — é configuração, não código.
 
-    Falta aqui a `Content-Security-Policy` que trava a origem dos scripts. Ela
-    exige nonce por pedido, e nonce por pedido exige middleware, que no App
-    Router desliga a cache estática de tudo o que passa por ele. É uma decisão
-    de arquitetura com preço, não uma linha a acrescentar — está registada em
-    `docs/ROADMAP.md` como pendente. O `frame-ancestors` abaixo, que é a parte
-    da CSP que protege contra clickjacking, esse já vai.
+    Da `Content-Security-Policy` falta **só** o `script-src`, e falta por preço:
+    ele exige nonce por pedido, nonce por pedido exige middleware, e middleware
+    no App Router desliga a cache estática de tudo o que lhe passa por baixo. É
+    uma decisão de arquitetura, não uma linha a acrescentar — está registada em
+    `docs/ROADMAP.md` como pendente.
+
+    As outras quatro directivas não precisam de nonce nenhum e vão todas. Elas
+    não impedem um script injectado de existir; impedem-no de *servir para
+    alguma coisa*, que é o segundo tempo de qualquer XSS:
+    `base-uri` tira-lhe a possibilidade de reescrever a raiz de todos os
+    caminhos relativos da página com um `<base>`; `form-action` tira-lhe o sítio
+    para onde mandar o que a cliente escrever; `object-src` fecha o `<embed>`, a
+    porta velha por onde ainda se executa código; e `frame-ancestors` é a parte
+    da CSP que trata do clickjacking.
   */
   async headers() {
     return [
@@ -47,7 +55,15 @@ const config: NextConfig = {
           // clicar onde não vê. Vale nos dois vocabulários: o antigo, que o
           // Safari ainda prefere, e o da CSP, que é o que os outros leem.
           { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+          {
+            key: 'Content-Security-Policy',
+            value: [
+              "frame-ancestors 'none'",
+              "base-uri 'none'",
+              "form-action 'self'",
+              "object-src 'none'",
+            ].join('; '),
+          },
           // O navegador respeita o `Content-Type` que mandamos em vez de
           // adivinhar pelo conteúdo — é o que impede uma fotografia enviada
           // pela recepção de ser servida como script.
@@ -63,6 +79,14 @@ const config: NextConfig = {
           // isto tira do caminho o primeiro pedido em claro, que é onde a
           // sessão da dona seria apanhada numa rede de café.
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+          /*
+            A janela que abrimos com `target="_blank"` — o WhatsApp da cliente,
+            a partir da agenda — deixa de receber um `window.opener` que aponta
+            para esta. Sem isto, a página do outro lado consegue mandar a nossa
+            para outro sítio pelas costas de quem só queria mandar uma
+            mensagem, e o que ela vê a seguir é uma tela de login credível.
+          */
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
         ],
       },
     ]

@@ -23,6 +23,16 @@
     "db:studio": "npm run studio --workspace=@studio/db",
     "lint": "npm run lint --workspaces --if-present"
   },
+  "//overrides": [
+    "Versões que este projeto força nas dependências das suas dependências.",
+    "sharp: o Next traz a 0.34.x, que herda quatro CVE do libvips (GHSA-f88m-g3jw-g9cj) — e é a nossa rota de imagem que passa ficheiro de quem faz upload por ela. A 0.35 corrige.",
+    "postcss: o Next traz a 8.4.31 aninhada, com travessia de caminho pelo sourceMappingURL (GHSA-r28c-9q8g-f849). O resto da árvore já vai na 8.5.25.",
+    "Fica esbuild <=0.24.2 por baixo do drizzle-kit: o npm só o resolve descendo o drizzle-kit uma major para trás, e a falha é do servidor de desenvolvimento do esbuild, que este repositório nunca levanta. Dívida declarada, no ROADMAP."
+  ],
+  "overrides": {
+    "sharp": "^0.35.0",
+    "postcss": "^8.5.25"
+  },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "tsx": "^4.19.2",

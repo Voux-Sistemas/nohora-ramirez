@@ -49,6 +49,10 @@ export async function criarCliente(
       phone,
       name,
       email: String(formData.get('email') ?? '').trim() || undefined,
+      /* Quem escreve neste formulário passou por `assertGestao` — é a receção
+         com a cliente à frente, não um desconhecido a dizer um telemóvel. É a
+         diferença que deixa o e-mail tocar numa ficha que já existe. */
+      emailDeQuemTemSessao: true,
       preferredUnitId: String(formData.get('preferredUnitId') ?? '').trim() || undefined,
     })
     clientId = identidade.clientId

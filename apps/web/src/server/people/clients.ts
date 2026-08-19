@@ -37,6 +37,27 @@ export async function findOrCreateClient(input: {
    * recepção cadastrou na ficha.
    */
   email?: string
+  /**
+   * Se o e-mail pode tocar numa ficha **que já existe**. Falso por omissão, e
+   * é a tranca que fecha um sequestro de conta.
+   *
+   * O e-mail de uma cliente não é um dado qualquer: é para onde vai o código
+   * que abre a conta dela. E o formulário de marcação é público — quem souber
+   * o telemóvel de alguém chega a esta função sem sessão nenhuma. Enquanto o
+   * e-mail vindo dali preenchia a ficha de quem ainda não tinha nenhum, a
+   * sequência era esta: marcar em nome dela pondo o meu endereço, pedir o
+   * código de acesso, recebê-lo na minha caixa e entrar na conta dela. Sem
+   * palavra-passe, sem aviso, e sem deixar rasto que se distinga de uma
+   * marcação normal.
+   *
+   * Por isso a permissão é explícita e vem de quem chama, não do dado: a
+   * receção (`/clientes/novo`, o encaixe, a importação do CSV) trabalha com
+   * sessão de gestão e passa `true`; o funil público não passa nada. A cliente
+   * que escreve o e-mail dela na marcação e já tinha ficha continua a poder
+   * gravá-lo — em `/conta`, depois de provar que a conta é dela, que é a única
+   * porta em que isso não é uma afirmação de um desconhecido.
+   */
+  emailDeQuemTemSessao?: boolean
   preferredUnitId?: string
 }): Promise<ClientIdentity> {
   const existing = await db
@@ -55,7 +76,7 @@ export async function findOrCreateClient(input: {
   const email = input.email?.trim() || undefined
 
   if (found?.clientId) {
-    if (email) await fillEmailIfMissing(db, found.userId, email)
+    if (email && input.emailDeQuemTemSessao) await fillEmailIfMissing(db, found.userId, email)
     return {
       clientId: found.clientId,
       userId: found.userId,
@@ -76,7 +97,11 @@ export async function findOrCreateClient(input: {
           .returning({ id: users.id })
       )[0]!.id
 
-    if (found?.userId && email) await fillEmailIfMissing(tx, userId, email)
+    /* Ficha nova para quem já existia como profissional: a conta é de alguém,
+       portanto vale a mesma tranca de cima. */
+    if (found?.userId && email && input.emailDeQuemTemSessao) {
+      await fillEmailIfMissing(tx, userId, email)
+    }
 
     const [profile] = await tx
       .insert(clientProfiles)
@@ -179,7 +204,15 @@ export async function importClients(rows: ImportRow[]): Promise<ImportResult> {
       continue
     }
 
-    const client = await findOrCreateClient({ phone, name, ...(row.email ? { email: row.email } : {}) })
+    const client = await findOrCreateClient({
+      phone,
+      name,
+      ...(row.email ? { email: row.email } : {}),
+      /* O ficheiro é aberto por quem tem sessão de gestão (`assertGestao` em
+         `clientes/importar/actions.ts`) — é a agenda velha do salão a entrar,
+         não texto de um desconhecido. */
+      emailDeQuemTemSessao: true,
+    })
     if (client.returning) {
       result.updated++
     } else {

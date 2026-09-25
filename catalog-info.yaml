@@ -1,0 +1,17 @@
+# Ficha do projeto na Central VOUX (catálogo). O sync do GitHub lê este arquivo.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: nohora-ramirez
+  title: "Sistema Nohora"
+  description: "Agendamento e gestão multiunidade do NOHORA RAMIREZ Beauty Studio"
+  tags: [typescript]
+  annotations:
+    github.com/project-slug: Voux-Sistemas/nohora-ramirez
+    voux.com.br/cliente: nohora-ramirez
+    voux.com.br/responsavel: pietro
+    voux.com.br/tipo: sistema
+spec:
+  type: service
+  lifecycle: production
+  owner: group:voux

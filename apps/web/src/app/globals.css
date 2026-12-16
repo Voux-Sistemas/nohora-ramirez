@@ -182,6 +182,12 @@
   --shadow-raise: 0 1px 2px oklch(0.44 0.014 54 / 0.06), 0 2px 8px oklch(0.44 0.014 54 / 0.05);
   --shadow-lift: 0 2px 4px oklch(0.44 0.014 54 / 0.07), 0 12px 28px oklch(0.44 0.014 54 / 0.1);
   --shadow-modal: 0 24px 64px oklch(0.28 0.014 52 / 0.24);
+
+  /* Matéria da montra (ver `.chao-de-travertino` e `.gume` nas utilities).
+     O grão é quase invisível de propósito; o gume não existe no claro porque
+     um fio de luz sobre pedra clara seria sujidade, não relevo. */
+  --grao: 0.03;
+  --gume-folha: transparent;
 }
 
 /*
@@ -237,6 +243,12 @@
   --shadow-raise: 0 1px 2px oklch(0 0 0 / 0.4), 0 2px 8px oklch(0 0 0 / 0.3);
   --shadow-lift: 0 2px 4px oklch(0 0 0 / 0.4), 0 12px 28px oklch(0 0 0 / 0.45);
   --shadow-modal: 0 24px 64px oklch(0 0 0 / 0.6);
+
+  /* No escuro o grão sobe um degrau (a pedra escura come textura) e o gume
+     aparece: um fio de luz fria na dobra das folhas de tinta, como a aresta
+     de uma placa apanha o candeeiro. */
+  --grao: 0.05;
+  --gume-folha: oklch(1 0 0 / 0.07);
 }
 
 @layer base {
@@ -298,6 +310,17 @@
 
   .display-xl {
     font-size: clamp(2.5rem, 7vw, 4.75rem);
+  }
+
+  /* A voz de fachada. Só as duas aberturas da montra a usam — o nome da rede e
+     o nome da casa, escritos do tamanho a que se lê um letreiro do outro lado
+     da rua. O leading desce abaixo de 1 porque a estas alturas a Bodoni é
+     caixa-alta ou nome próprio sem descendente comprido; num título de duas
+     linhas em minúsculas voltaria a cortar o `g`. */
+  .display-hero {
+    font-size: clamp(3rem, 9vw, 6.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
   }
 
   .display-lg {
@@ -423,13 +446,17 @@
   }
 
   /* Régua de bronze — a assinatura gráfica do sistema. Vem da coroa botânica
-     da logo: um fio fino que fecha um bloco. */
+     da logo: um fio fino que fecha um bloco. O clarão a 18% do percurso é o
+     catch de luz do metal escovado — bronze de verdade nunca é uma cor só, é
+     uma cor com um reflexo. Discreto de propósito: a régua continua a ler-se
+     como fio, não como gradiente. */
   .rule-bronze {
     height: 1px;
     background: linear-gradient(
       90deg,
       var(--accent) 0%,
-      var(--accent) 28%,
+      color-mix(in oklab, var(--accent) 62%, white) 18%,
+      var(--accent) 40%,
       color-mix(in oklab, var(--accent) 20%, transparent) 100%
     );
   }
@@ -442,7 +469,8 @@
     background: linear-gradient(
       90deg,
       var(--on-ink-accent) 0%,
-      var(--on-ink-accent) 28%,
+      color-mix(in oklab, var(--on-ink-accent) 62%, white) 18%,
+      var(--on-ink-accent) 40%,
       color-mix(in oklab, var(--on-ink-accent) 18%, transparent) 100%
     );
   }
@@ -626,7 +654,7 @@
   @keyframes revela {
     from {
       opacity: 0;
-      transform: translateY(1.25rem);
+      transform: translateY(var(--revela-desloca, 1.25rem));
     }
     to {
       opacity: 1;
@@ -646,6 +674,37 @@
     }
   }
 
+  /* A régua desenha-se da esquerda, como se tira um fio de bronze da bobina. */
+  @keyframes regua-desenha {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* A legenda do herói despede-se quando a pessoa desce: não some de vez
+     (0.15, não 0), porque desaparecer por completo faria a foto parecer
+     quebrada a quem sobe de volta. */
+  @keyframes heroi-passagem {
+    to {
+      opacity: 0.15;
+      transform: translateY(0.9rem);
+    }
+  }
+
+  /* A coroa de água-forte deriva devagar com a rolagem. Anima `translate` (a
+     propriedade), NÃO `transform`: as utilidades de translate do Tailwind v4
+     escrevem em `translate`, e um keyframe de `transform` iria compor com
+     elas em vez de as substituir — a coroa fugia do sítio. O eixo X repete o
+     valor estático da utilidade; só o Y se move. */
+  @keyframes agua-forte-deriva {
+    from {
+      translate: 38% -46%;
+    }
+    to {
+      translate: 38% -56%;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .revela {
@@ -654,12 +713,94 @@
         animation-range: entry 4% cover 24%;
       }
 
+      /*
+        O compasso: numa secção, o título entra primeiro (`.revela`), a régua
+        desenha-se em seguida (`.revela-regua`) e o corpo assenta por último
+        (`.revela-tarde`). Não há delays — cada voz tem o seu próprio troço do
+        percurso de rolagem, e é a diferença de troços que faz o compasso.
+        As duas aberturas ficam de fora: um elemento já visível ao carregar
+        nasce a meio do troço e ficaria preso a meio da animação.
+      */
+      .revela-tarde {
+        animation-range: entry 10% cover 30%;
+      }
+
+      .revela-lento {
+        --revela-desloca: 1rem;
+        animation: revela linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+
+      .revela-regua {
+        transform-origin: left;
+        animation: regua-desenha linear both;
+        animation-timeline: view();
+        animation-range: entry 8% cover 22%;
+      }
+
       .heroi-foto {
         animation: heroi-foto linear both;
         animation-timeline: view();
         animation-range: cover;
       }
+
+      /* `exit` — só anda quando o herói começa a sair pelo topo. */
+      .heroi-passagem {
+        animation: heroi-passagem linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 80%;
+      }
+
+      .agua-forte-deriva {
+        animation: agua-forte-deriva linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
     }
+  }
+
+  /*
+    MATÉRIA DE MONTRA — três gestos que fazem a página parecer feita de
+    alguma coisa, e não de cor lisa.
+
+    O chão de travertino: um grão de ruído fixo atrás de tudo, na opacidade
+    de `--grao`. Vive num `::before` com `position: fixed` e `z-index: -1`
+    dentro de um contexto isolado — as secções com fundo próprio (faixas de
+    tinta, folha do preçário, fotografias) cobrem-no naturalmente, e só o
+    chão nu o mostra. CUIDADO: `isolation` não cria bloco de contenção para
+    `fixed` (só transform/filter o fazem), por isso o grão mede-se pela
+    janela, como deve.
+  */
+  .chao-de-travertino {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .chao-de-travertino::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grao);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+
+  /* O gume: um fio de luz interior na dobra de cima e de baixo de uma folha.
+     Transparente no claro (ver tokens) — só aparece com a luz baixa. */
+  .gume {
+    box-shadow:
+      inset 0 1px 0 var(--gume-folha),
+      inset 0 -1px 0 var(--gume-folha);
+  }
+
+  /* A luz baixa: no escuro, as fotografias da montra descem meio ponto de
+     brilho para pertencerem à sala em vez de brilharem como ecrãs. A caixa
+     de luz é a excepção de propósito — lá a fotografia É a luz — e escapa
+     naturalmente porque usa o seu próprio `<Image>`, não o `Photo`. */
+  [data-theme='dark'] .luz-baixa {
+    filter: brightness(0.9) saturate(0.97);
   }
 
   /*

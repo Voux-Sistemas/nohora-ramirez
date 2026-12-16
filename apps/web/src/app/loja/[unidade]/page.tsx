@@ -2,7 +2,7 @@ import { weekdayInZone } from '@studio/core'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Wordmark } from '@/components/brand/mark'
+import { Wordmark, Wreath } from '@/components/brand/mark'
 import { buttonVariants } from '@/components/ui/button'
 import { Photo } from '@/components/ui/photo'
 import { CabecalhoPublico } from '@/components/vitrine/cabecalho'
@@ -93,7 +93,7 @@ export default async function LojaPage({ params }: { params: Promise<{ unidade: 
   ].filter((s) => s !== null)
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="chao-de-travertino flex min-h-dvh flex-col">
       <CabecalhoPublico idioma={idioma} atual={u.slug} marcar={marcar} />
 
       <main className="flex-1">
@@ -116,13 +116,22 @@ export default async function LojaPage({ params }: { params: Promise<{ unidade: 
         <Essencial loja={loja} instagram={instagram} dic={dic} />
 
         {daSala.length > 0 ? (
+          /*
+            O compasso das secções (aqui e nas duas seguintes): o título entra,
+            a régua desenha-se, o corpo assenta — três classes, três troços da
+            mesma rolagem. A secção deixou de se revelar em bloco porque um
+            bloco que chega inteiro chega como parágrafo; em três tempos chega
+            como página composta. No `xl`, o título pendura meio passo para a
+            margem esquerda — a mancha de texto fica alinhada, o título
+            sobressai dela como um título de capítulo.
+          */
           <section
             id="casa"
-            className="revela mx-auto w-full max-w-5xl scroll-mt-24 px-5 pt-16 sm:px-8 sm:pt-24"
+            className="mx-auto w-full max-w-5xl scroll-mt-24 px-5 pt-16 sm:px-8 sm:pt-24"
           >
-            <h2 className="display display-lg">{dic.loja.seccaoCasa}</h2>
-            <div className="rule-bronze mt-4 w-14" />
-            <div className="mt-8 sm:mt-10">
+            <h2 className="revela display display-lg xl:-ml-20">{dic.loja.seccaoCasa}</h2>
+            <div className="rule-bronze revela-regua mt-4 w-14" />
+            <div className="revela revela-tarde mt-8 sm:mt-10">
               <Sala
                 fotos={daSala}
                 nome={u.name}
@@ -158,16 +167,28 @@ export default async function LojaPage({ params }: { params: Promise<{ unidade: 
           */
           <section
             id="precario"
-            className="revela mt-16 scroll-mt-24 border-y border-(--border-subtle) bg-(--surface-raised) py-16 sm:mt-24 sm:py-24"
+            className="gume relative mt-16 scroll-mt-24 overflow-hidden border-y border-(--border-subtle) bg-(--surface-raised) py-16 sm:mt-24 sm:py-24"
           >
-            <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
-              <h2 className="display display-lg">{dic.loja.seccaoPrecario}</h2>
-              <div className="rule-bronze mt-4 w-14" />
+            {/*
+              A coroa em relevo seco no canto da folha — a marca de água do
+              cartão impresso que fica no balcão. 4.5% de opacidade na cor do
+              texto forte: vê-se quando se procura, não compete com os preços.
+            */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-20 -bottom-24 aspect-square w-[26rem] text-(--text-strong) opacity-[0.045]"
+            >
+              <Wreath />
+            </div>
+
+            <div className="relative mx-auto w-full max-w-5xl px-5 sm:px-8">
+              <h2 className="revela display display-lg xl:-ml-20">{dic.loja.seccaoPrecario}</h2>
+              <div className="rule-bronze revela-regua mt-4 w-14" />
               {/* Sem parágrafo de abertura: a ressalva sobre cabelo comprido e
                   grande volume já está ao pé do bloco a que se aplica, que é
                   onde a dúvida aparece. Dizê-la duas vezes era a "muita coisa"
                   da queixa em ponto pequeno. */}
-              <div className="mt-10 sm:mt-14">
+              <div className="revela revela-tarde mt-10 sm:mt-14">
                 <Precario
                   grupos={precario}
                   textos={{ categorias: dic.loja.categoriasDoPrecario, desde: dic.comum.desde }}
@@ -219,7 +240,7 @@ function Abertura({
         priority
         paralaxe
         sizes="100vw"
-        className="h-[clamp(24rem,74svh,44rem)] w-full"
+        className="luz-baixa h-[clamp(24rem,74svh,44rem)] w-full"
       />
 
       <div
@@ -227,10 +248,14 @@ function Abertura({
         aria-hidden
       />
 
-      <div className="absolute inset-x-0 bottom-0">
+      {/* `heroi-passagem`: a legenda despede-se quando a rolagem leva o herói
+          — o texto pertence à fotografia, não à página, e sai com ela. */}
+      <div className="heroi-passagem absolute inset-x-0 bottom-0">
         <div className="mx-auto w-full max-w-5xl px-5 pb-9 sm:px-8 sm:pb-14">
           {frase ? (
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-(--surface-ink)/78 px-3 py-1.5 text-[0.75rem] text-(--on-ink)">
+            /* Esmalte sólido, não vidro: a pastilha é um objecto pousado na
+               fotografia, e um objecto tem cor própria e um fio de contorno. */
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-(--surface-ink) px-3 py-1.5 text-[0.75rem] text-(--on-ink) ring-1 ring-(--border-on-ink) ring-inset">
               {aberta ? (
                 <span className="h-1.5 w-1.5 rounded-full bg-(--on-ink-accent)" aria-hidden />
               ) : null}
@@ -238,7 +263,15 @@ function Abertura({
             </p>
           ) : null}
 
-          <h1 className="display display-xl text-(--on-ink)">{unidade.name}</h1>
+          <h1 className="display display-hero text-(--on-ink)">{unidade.name}</h1>
+          {/* A morada em itálico logo sob o nome — a capa de um livro diz o
+              título e diz onde. É a informação que decide "é perto de mim?"
+              sem obrigar a rolar até ao essencial. */}
+          {unidade.addressLine ? (
+            <p className="display display-md mt-3 max-w-[28ch] text-(--on-ink-muted) italic">
+              {unidade.addressLine}
+            </p>
+          ) : null}
           <div className="rule-bronze-on-ink mt-5 w-16" />
         </div>
       </div>
@@ -311,13 +344,13 @@ function Essencial({
   return (
     <section
       id="onde"
-      className="revela scroll-mt-24 border-y border-(--border-subtle) bg-(--surface-sunken)"
+      className="scroll-mt-24 border-y border-(--border-subtle) bg-(--surface-sunken)"
     >
       <div className="mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
-        <h2 className="display display-lg">{dic.loja.seccaoOnde}</h2>
-        <div className="rule-bronze mt-4 w-14" />
+        <h2 className="revela display display-lg xl:-ml-20">{dic.loja.seccaoOnde}</h2>
+        <div className="rule-bronze revela-regua mt-4 w-14" />
 
-        <div className="mt-10 grid gap-12 sm:mt-14 sm:grid-cols-12 sm:gap-14">
+        <div className="revela revela-tarde mt-10 grid gap-12 sm:mt-14 sm:grid-cols-12 sm:gap-14">
           {morada ? (
             <div className="sm:col-span-7">
               <h3 className="label-caps text-muted">{dic.loja.morada}</h3>
@@ -439,11 +472,25 @@ function Fecho({
   dic: Dicionario
 }) {
   return (
-    <section className="mt-16 bg-(--surface-ink) text-(--on-ink) sm:mt-24">
-      <div className="mx-auto w-full max-w-5xl px-5 py-16 text-center sm:px-8 sm:py-24">
+    <section className="relative mt-16 overflow-hidden bg-(--surface-ink) text-(--on-ink) sm:mt-24">
+      {/*
+        A coroa cortada pela margem ESQUERDA — o espelho da abertura de
+        `/loja`, que a corta pela direita. Quem veio de lá fecha o arco; quem
+        não veio ganha só textura. Bookend, não repetição.
+      */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-0 aspect-square w-[clamp(14rem,30vw,26rem)] -translate-x-[38%] -translate-y-1/2 text-(--on-ink-accent) opacity-[0.08]"
+      >
+        <Wreath />
+      </div>
+
+      <div className="revela-lento relative mx-auto w-full max-w-5xl px-5 py-16 text-center sm:px-8 sm:py-24">
         <Wordmark size="lg" className="text-(--on-ink)" />
 
-        <p className="mx-auto mt-8 max-w-[38ch] text-[1.0625rem] leading-relaxed text-(--on-ink-muted)">
+        {/* A última frase da página em itálico de display: é a única frase da
+            montra em que a casa fala de si, e diz-se com a voz de capa. */}
+        <p className="display display-md mx-auto mt-8 max-w-[26ch] text-(--on-ink) italic">
           {dic.loja.fecho}
         </p>
 

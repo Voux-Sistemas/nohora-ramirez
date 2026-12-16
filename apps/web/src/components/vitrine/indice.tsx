@@ -65,12 +65,17 @@ export function IndiceDaCasa({
                   )}
                 >
                   {seccao.rotulo}
-                  {aqui ? (
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-2 bottom-2 h-px bg-(--on-ink-accent)"
-                    />
-                  ) : null}
+                  {/* O fio vive sempre no DOM e desenha-se da esquerda quando a
+                      secção chega — um fio que aparece do nada é um estado a
+                      trocar; um que se desenha é o índice a acompanhar a
+                      leitura. */}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'absolute inset-x-2 bottom-2 h-px origin-left bg-(--on-ink-accent) transition-[transform,opacity] duration-500 ease-(--ease-out-quint)',
+                      aqui ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0',
+                    )}
+                  />
                 </a>
               </li>
             )

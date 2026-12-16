@@ -75,7 +75,7 @@ export default async function PainelDasCasas() {
   const cidades = [...new Set(unidades.map((u) => u.city).filter((c) => c !== null))]
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="chao-de-travertino flex min-h-dvh flex-col">
       <CabecalhoPublico idioma={idioma} />
 
       <main className="flex-1">
@@ -96,16 +96,20 @@ export default async function PainelDasCasas() {
 
             `aspect-square` porque a `Wreath` se mede em altura e largura
             cheias do que a embrulha; sem proporção fixa ela colapsa.
+
+            A deriva (`agua-forte-deriva`) só anda com a rolagem, e as classes
+            estáticas de translate ficam: são o estado de descanso para quem
+            não tem suporte ou pediu menos movimento.
           */}
           <div
             aria-hidden
-            className="pointer-events-none absolute top-1/2 right-0 aspect-square w-[24rem] -translate-y-1/2 translate-x-[38%] text-(--on-ink-accent) opacity-[0.09] sm:w-[36rem] lg:w-[42rem]"
+            className="agua-forte-deriva pointer-events-none absolute top-1/2 right-0 aspect-square w-[24rem] -translate-y-1/2 translate-x-[38%] text-(--on-ink-accent) opacity-[0.09] sm:w-[36rem] lg:w-[42rem]"
           >
             <Wreath />
           </div>
 
           <div className="relative mx-auto w-full max-w-6xl px-5 sm:px-8">
-            <h1 className="display display-xl">{dic.loja.titulo}</h1>
+            <h1 className="display display-hero">{dic.loja.titulo}</h1>
             <div className="rule-bronze-on-ink mt-5 w-16" />
             {/*
               Uma linha, e curta. A queixa da reunião foi "muita coisa", e a
@@ -128,7 +132,16 @@ export default async function PainelDasCasas() {
         <section className="relative mx-auto -mt-20 w-full max-w-6xl px-5 pb-20 sm:-mt-28 sm:px-8 sm:pb-28">
           <ul className={colunas(unidades.length)}>
             {unidades.map((unidade, indice) => (
-              <li key={unidade.id}>
+              /*
+                O desnível do díptico: a segunda porta desce meio passo. Duas
+                fotografias à mesma altura são um catálogo; desencontradas são
+                uma parede composta à mão. Só com duas casas — a partir de
+                três, a grelha já tem ritmo próprio.
+              */
+              <li
+                key={unidade.id}
+                className={unidades.length === 2 && indice === 1 ? 'sm:mt-16' : undefined}
+              >
                 <PortaDaCasa
                   unidade={unidade}
                   hoje={portas.get(unidade.id)}
@@ -191,14 +204,18 @@ function enumerar(itens: readonly string[], conjuncao: string): string {
   Duas fotografias lado a lado são um díptico; três, um tríptico. A partir de
   quatro a peça encolhe até virar cartão, e aí esta tela precisa de outro
   desenho e não de mais uma coluna. Mesma régua de `/agendar` — mesma parede.
+
+  O díptico é assimétrico (8/7): duas metades iguais são simetria de
+  catálogo. A folha maior cabe à primeira casa da lista, seja ela qual for —
+  a ordem é dos dados, não deste ficheiro.
 */
 function colunas(total: number): string {
   const base = 'grid gap-x-6 gap-y-12 sm:gap-x-6'
-  if (total === 2) return `${base} sm:grid-cols-2`
+  if (total === 2) return `${base} sm:grid-cols-[8fr_7fr]`
   return `${base} sm:grid-cols-2 lg:grid-cols-3`
 }
 
 function sizesPara(total: number): string {
-  if (total === 2) return '(min-width: 1152px) 532px, (min-width: 640px) 48vw, 100vw'
+  if (total === 2) return '(min-width: 1152px) 570px, (min-width: 640px) 53vw, 100vw'
   return '(min-width: 1152px) 349px, (min-width: 640px) 48vw, 100vw'
 }

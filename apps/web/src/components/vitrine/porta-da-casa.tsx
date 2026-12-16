@@ -55,7 +55,7 @@ export function PortaDaCasa({
         interactive
         priority={priority}
         sizes={sizes}
-        className="aspect-[4/5] w-full sm:aspect-[3/4]"
+        className="luz-baixa aspect-[4/5] w-full sm:aspect-[3/4]"
       />
 
       {/* O véu cobre dois terços: em cima a sala fica limpa, em baixo o nome
@@ -69,10 +69,13 @@ export function PortaDaCasa({
           informação desta peça que muda ao longo do dia, e informação que muda
           não se mistura com o que é fixo. */}
       {frase ? (
+        /* Esmalte sólido, não vidro translúcido: a pastilha é um objecto
+           pousado na fotografia — cor própria e um fio de contorno, como uma
+           placa esmaltada numa fachada. */
         <p
           className={cn(
             'absolute top-4 left-4 flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.75rem] sm:top-5 sm:left-5',
-            'bg-(--surface-ink)/78 text-(--on-ink)',
+            'bg-(--surface-ink) text-(--on-ink) ring-1 ring-(--border-on-ink) ring-inset',
           )}
         >
           {aberta ? (
@@ -89,7 +92,10 @@ export function PortaDaCasa({
           {unidade.name}
         </h2>
 
-        <div className="rule-bronze-on-ink mt-5 w-12 transition-[width] duration-700 ease-(--ease-out-quint) group-hover:w-28" />
+        {/* O acorde do hover: a fotografia responde primeiro (no `Photo`), a
+            régua um compasso depois, a seta por último. O mesmo gesto em três
+            tempos lê-se como intenção; tudo ao mesmo tempo lê-se como efeito. */}
+        <div className="rule-bronze-on-ink mt-5 w-12 transition-[width] delay-75 duration-700 ease-(--ease-out-quint) group-hover:w-28" />
 
         {unidade.addressLine ? (
           <p className="mt-5 max-w-[30ch] text-[0.9375rem] leading-snug text-(--on-ink-muted)">
@@ -103,7 +109,7 @@ export function PortaDaCasa({
           {dic.loja.verACasa}
           <span
             aria-hidden
-            className="transition-transform duration-500 ease-(--ease-out-quint) group-hover:translate-x-1.5"
+            className="transition-transform delay-150 duration-500 ease-(--ease-out-quint) group-hover:translate-x-1.5"
           >
             →
           </span>

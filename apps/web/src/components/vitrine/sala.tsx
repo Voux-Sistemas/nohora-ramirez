@@ -181,9 +181,13 @@ function Fileira({
               }
               priority={primeira && i === 0}
               className={
+                /* `luz-baixa`: no tema escuro, meio ponto de brilho a menos —
+                   a fotografia pertence à sala, não brilha como um ecrã. A
+                   caixa de luz fica de fora de propósito (lá a fotografia É a
+                   luz), e escapa sozinha porque usa o próprio `<Image>`. */
                 sozinha
-                  ? 'aspect-[4/3] w-full rounded-plate sm:aspect-[21/9]'
-                  : 'aspect-[4/3] w-full rounded-plate sm:h-full sm:aspect-auto'
+                  ? 'luz-baixa aspect-[4/3] w-full rounded-plate sm:aspect-[21/9]'
+                  : 'luz-baixa aspect-[4/3] w-full rounded-plate sm:h-full sm:aspect-auto'
               }
             />
           </a>

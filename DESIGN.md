@@ -371,6 +371,43 @@ não se traduz. Por dentro é o gémeo do seletor de tema: grava o cookie e mais
 é uma linha — o tema é só CSS e resolve-se no browser, a língua é texto que veio do servidor,
 portanto o seletor chama `router.refresh()` e deixa o servidor voltar a escrever a página.
 
+**A voz de fachada.** `.display-hero` existe só para as duas aberturas da montra —
+o nome da rede e o nome da casa, do tamanho a que se lê um letreiro do outro lado
+da rua. Na página da casa, a morada vai logo por baixo em itálico de display: a
+capa de um livro diz o título e diz onde. Os títulos de abertura **não** entram no
+movimento de rolagem — um elemento já visível ao carregar nasce a meio do troço da
+`view()` timeline e ficaria preso a meio da animação. Ficam quietos; o movimento é
+das secções que a rolagem atravessa.
+
+**O compasso das secções.** Cada secção da página da casa chega em três tempos:
+o título entra (`.revela`), a régua desenha-se da esquerda (`.revela-regua`), o
+corpo assenta (`.revela-tarde`). Não há delays — cada voz tem o seu próprio troço
+do percurso de rolagem, e é a diferença de troços que faz o compasso. O mesmo
+princípio no hover da porta da casa: fotografia, depois régua (`delay-75`), depois
+seta (`delay-150`) — o gesto em três tempos lê-se como intenção, tudo ao mesmo
+tempo lê-se como efeito.
+
+**A matéria.** Três gestos fazem a montra parecer feita de alguma coisa
+(`globals.css`, bloco MATÉRIA DE MONTRA): o **chão de travertino** — um grão de
+ruído quase invisível (`--grao`) atrás do fundo, que as faixas de tinta e as
+fotografias cobrem naturalmente; o **gume** — um fio de luz (`--gume-folha`) na
+dobra de cima e de baixo da folha do preçário, transparente no claro e visível no
+escuro, como a aresta de uma placa apanha o candeeiro; e a **luz baixa** — no tema
+escuro, as fotografias da montra descem meio ponto de brilho para pertencerem à
+sala em vez de brilharem como ecrãs, com a caixa de luz de fora de propósito,
+porque lá a fotografia É a luz. No mesmo espírito, a régua de bronze ganhou um
+catch de luz a 18% do percurso (metal escovado nunca é uma cor só), e as
+pastilhas de estado passaram de vidro translúcido a esmalte sólido com fio de
+contorno — uma placa esmaltada numa fachada, não um efeito.
+
+**O díptico é assimétrico e a coroa fecha o arco.** Com duas casas, o painel usa
+colunas 8/7 com a segunda porta meio passo abaixo — duas fotografias à mesma
+altura são um catálogo, desencontradas são uma parede composta à mão. A coroa em
+água-forte que a abertura de `/loja` corta pela margem direita reaparece no fecho
+da página da casa cortada pela esquerda: quem percorreu o caminho fecha o arco,
+quem não percorreu ganha só textura. No preçário ela é relevo seco no canto da
+folha, a 4.5% — a marca de água do cartão impresso do balcão.
+
 ## 11. O que este sistema recusa
 
 Regras de rejeição, não de estilo. Se estiver prestes a escrever uma delas,
